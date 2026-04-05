@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.1"
-  }
   public: {
     Tables: {
       contact_messages: {
@@ -387,7 +382,7 @@ export type Database = {
           created_at?: string
           id?: string
           image_url?: string | null
-          name?: string
+          name: string
           product_ids?: string[]
           style?: string | null
           style_notes?: string | null
@@ -539,7 +534,12 @@ export type Database = {
         }
         Returns: boolean
       }
-      increment_design_count: { Args: { p_user_id: string }; Returns: number }
+      increment_design_count: {
+        Args: {
+          p_user_id: string
+        }
+        Returns: number
+      }
     }
     Enums: {
       app_role: "admin" | "user"
@@ -670,7 +670,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user"] as const,
     },
   },
 } as const
