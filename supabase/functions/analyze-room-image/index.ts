@@ -9,6 +9,9 @@ const corsHeaders = {
 // ─── Replicate helpers ───────────────────────────────────────────────
 
 async function getReplicateKey(): Promise<string | null> {
+  const envKey = Deno.env.get('REPLICATE_API_KEY');
+  if (envKey) return envKey;
+
   const supabase = createClient(
     Deno.env.get('SUPABASE_URL')!,
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
