@@ -15,6 +15,7 @@ export function useSubscription() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [designCount, setDesignCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated || !user) {
@@ -22,7 +23,24 @@ export function useSubscription() {
       return;
     }
     fetchData();
+    checkAdminRole();
   }, [isAuthenticated, user]);
+
+  const checkAdminRole = async () => {
+    if (!user) return;
+    try {
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', user.id)
+        .eq('role', 'admin')
+        .maybeSingle();
+      setIsAdmin(!!data);
+    } catch (error) {
+      console.error('Error checking admin role:', error);
+      setIsAdmin(false);
+    }
+  };
 
   const fetchData = async () => {
     if (!user) return;
@@ -52,8 +70,8 @@ export function useSubscription() {
   };
 
   const isPro = subscription?.plan === 'pro' && subscription?.status === 'active';
-  const canDesign = isPro || designCount < 1;
-  const remainingFreeDesigns = Math.max(0, 1 - designCount);
+  const canDesign = isAdmin || isPro || designCount < 1;
+  const remainingFreeDesigns = isAdmin ? 999 : Math.max(0, 1 - designCount);
 
   const incrementDesignCount = async () => {
     if (!user) return;
@@ -68,6 +86,7 @@ export function useSubscription() {
     designCount,
     loading,
     isPro,
+    isAdmin,
     canDesign,
     remainingFreeDesigns,
     incrementDesignCount,

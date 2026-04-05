@@ -10,14 +10,14 @@ import { ImageUploader } from '@/components/designer/ImageUploader';
 import { StyleSelector } from '@/components/designer/StyleSelector';
 import { BudgetSelector } from '@/components/designer/BudgetSelector';
 import { DesignResults } from '@/components/designer/DesignResults';
-import { Sparkles, RefreshCw, Save, Lock, Crown } from 'lucide-react';
+import { Sparkles, RefreshCw, Save, Lock, Crown, Shield } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 
 const Designer = () => {
   const { addMultipleItems } = useCart();
   const { saveDesign } = useSavedDesigns();
-  const { canDesign, isPro, remainingFreeDesigns, incrementDesignCount, loading: subLoading } = useSubscription();
+  const { canDesign, isPro, isAdmin, remainingFreeDesigns, incrementDesignCount, loading: subLoading } = useSubscription();
   const { toast } = useToast();
   const {
     uploadedImage,
@@ -85,7 +85,12 @@ const Designer = () => {
 
           {!subLoading && (
             <div className="mt-4">
-              {isPro ? (
+              {isAdmin ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-green-500/10 px-3 py-1.5 text-sm font-medium text-green-600">
+                  <Shield className="h-4 w-4" />
+                  Admin — Unlimited Designs
+                </span>
+              ) : isPro ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[hsl(var(--ai-amber))]/10 px-3 py-1.5 text-sm font-medium text-[hsl(var(--ai-amber))]">
                   <Crown className="h-4 w-4" />
                   Pro — Unlimited Designs
@@ -99,7 +104,7 @@ const Designer = () => {
           )}
         </div>
 
-        {!canDesign && !isPro && (
+        {!canDesign && !isPro && !isAdmin && (
           <div className="mb-8 rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center">
             <Lock className="mx-auto mb-3 h-8 w-8 text-primary" />
             <h3 className="font-display text-lg font-semibold">You've used your free design</h3>
